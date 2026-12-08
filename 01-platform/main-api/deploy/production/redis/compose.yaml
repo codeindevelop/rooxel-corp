@@ -1,0 +1,50 @@
+# ROOXEL Main API — Production Redis
+# Dedicated Redis instance for the Main API production environment.
+# No host port exposure - internal network only.
+
+version: '3.9'
+
+services:
+  redis-prod:
+    image: ${REDIS_IMAGE:-redis:7-alpine}
+    container_name: rooxel-main-api-redis-prod
+    profiles:
+      - production
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD}
+      --maxmemory ${REDIS_MAXMEMORY:-512mb}
+      --maxmemory-policy ${REDIS_MAXMEMORY_POLICY:-allkeys-lru}
+      --save ${REDIS_SAVE_SECONDS:-900} ${REDIS_SAVE_CHANGES:-1}
+      --appendonly yes
+      --appendfsync everysec
+    # No ports exposed to host in production
+    volumes:
+      - redis-prod-data:/data
+    networks:
+      - main-api-prod-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+
+networks:
+  main-api-prod-network:
+    external: true
+    name: main-api-prod-network
+
+volumes:
+  redis-prod-data:
+    external: true
+    name: rooxel_main_api_production_redis_data

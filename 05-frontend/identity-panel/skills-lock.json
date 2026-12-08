@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "solar-icons": {
+      "commit": "5c627062a2073afbd23cdc58ebc7d16f6a95f72d",
+      "computedHash": "994bfc176acc443a74a912f3bfa3214558b5f342d7e39a47942a1e241559f7b2",
+      "skillPath": "skills/solar-icons/SKILL.md",
+      "source": "saoudi-h/solar-icons",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

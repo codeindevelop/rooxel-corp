@@ -1,0 +1,84 @@
+# ROOXEL Identity — Development Docker Ignore
+# Exclude files not needed for development container builds
+
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Test artifacts
+coverage
+.nyc_output
+test-results
+playwright-report
+
+# Build outputs (will be rebuilt in container)
+dist
+build
+*.tsbuildinfo
+
+# Local environment files
+.env
+.env.local
+.env.*.local
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Node modules (will be installed in container)
+node_modules
+.pnp
+.pnp.js
+
+# Temporary files
+tmp
+temp
+.cache
+*.tmp
+
+# Prisma (generated client will be built in container)
+prisma/migrations
+prisma/schema.prisma
+
+# Documentation
+*.md
+docs
+
+# Editor config
+.oxlintrc.json
+.prettierrc
+.eslintrc*
+
+# NestJS
+.nest
+
+# TypeScript config (copied explicitly)
+tsconfig*.json
+nest-cli.json
+
+# Vitest
+vitest.config*.ts
+
+# Package lock files (copied explicitly)
+package-lock.json
+bun.lock
+pnpm-lock.yaml
+yarn.lock

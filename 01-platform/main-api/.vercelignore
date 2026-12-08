@@ -1,0 +1,8 @@
+# Jest / e2e — Vercel typechecks every .ts file it sees
+**/*.spec.ts
+**/*.e2e-spec.ts
+**/*.test.ts
+**/jest-setup.ts
+**/test/**
+test/
+coverage/

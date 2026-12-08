@@ -1,0 +1,24 @@
+# ROOXEL Identity — Root Deployment Entry Point
+# This file provides a unified entry point for Development and Production environments.
+# Use the deploy.sh wrapper script for the simplest experience, or use docker compose directly.
+
+# This root compose file defines shared configuration and uses profiles
+# to select the target environment. Services are defined in the environment-specific
+# compose files which are included based on the active profile.
+
+# Note: Docker Compose include with profiles has limitations.
+# For the simplest experience, use the deploy.sh wrapper script:
+#   ./deploy.sh development up -d
+#   ./deploy.sh production up -d
+#
+# Or use docker compose directly with the environment-specific files:
+#   docker compose -f deploy/development/compose.yaml --env-file deploy/development/.env up -d
+#   docker compose -f deploy/production/compose.yaml --env-file deploy/production/.env up -d
+
+version: '3.9'
+
+# No services at root level - use environment-specific compose files directly
+# or the deploy.sh wrapper script.
+
+# Profiles are defined in the environment-specific compose files.
+# This file exists primarily as documentation of the deployment structure.

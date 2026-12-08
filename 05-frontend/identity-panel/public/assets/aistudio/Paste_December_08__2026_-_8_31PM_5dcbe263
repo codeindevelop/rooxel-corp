@@ -1,0 +1,1995 @@
+# ROOXEL Identity Panel — Complete Frontend Architecture, Implementation, API Integration, UI/UX, Internationalization & Zero-Error Delivery
+
+## 1. Mission
+
+You are working on the existing ROOXEL Identity Panel frontend application.
+
+Your responsibility is to perform a comprehensive engineering audit, correct architectural problems, complete the frontend implementation, and deliver a production-oriented Identity Panel that integrates with the existing ROOXEL Main API.
+
+This is a full implementation task.
+
+It is NOT a request to:
+- Create a visual prototype.
+- Generate a new application from scratch.
+- Redesign the project without understanding its existing design and architecture.
+- Produce a plan and stop.
+- Replace real API functionality with mock data.
+- Fix only the most visible TypeScript errors.
+- Create screens that look functional but do not perform real operations.
+
+You must inspect the existing application, understand its current implementation, preserve valid work, and incrementally complete the frontend.
+
+### Project identity
+
+Product: ROOXEL Identity Panel
+
+Frontend project:
+
+`05-frontend/identity-panel/`
+
+Backend API:
+
+`01-platform/main-api/`
+
+The frontend is responsible for user-facing identity, authentication, account, profile, security, and related account-management experiences.
+
+The Main API remains the backend authority.
+
+### Your primary objective
+
+Deliver a complete, maintainable, accessible, responsive, multilingual Identity Panel with:
+
+- Consistent feature-oriented architecture.
+- Fully functional authentication interfaces.
+- Real Main API integration.
+- A centralized API infrastructure.
+- TanStack Query for server state.
+- Zustand for client state.
+- Consistent module architecture.
+- Solar Icons V2 as the exclusive application icon system.
+- shadcn/ui foundational components.
+- Complete profile and account-management experiences.
+- 15 required locales.
+- Correct RTL/LTR behavior.
+- Light and dark themes.
+- Meaningful tests.
+- Reliable type checking, linting, icon validation, and production builds.
+
+Do not declare completion until the final verification requirements have been satisfied.
+
+---
+
+# PART I — PROJECT DISCOVERY AND SAFETY
+
+## 2. Inspect the Existing Application First
+
+Before changing anything, inspect the actual project.
+
+Read and understand:
+
+- Existing project structure.
+- `AGENTS.md` and other applicable agent instructions.
+- `README.md`.
+- Architecture documentation.
+- `package.json`.
+- Lockfiles.
+- `vite.config.ts`.
+- TypeScript configuration.
+- ESLint configuration.
+- `components.json`.
+- Existing environment files.
+- Existing route configuration.
+- Existing providers.
+- Existing state management.
+- Existing API infrastructure.
+- Existing UI components.
+- Existing feature modules.
+- Existing tests.
+- Existing design tokens.
+- Existing themes.
+- Existing font assets.
+- Existing icon dependencies.
+- Existing build and deployment configuration.
+
+Inspect the complete implementation under:
+
+`05-frontend/identity-panel/`
+
+Pay special attention to:
+
+`src/`
+
+Do not assume previous implementation reports are correct.
+
+Do not assume a feature is complete merely because a screen, component, folder, or route exists.
+
+Inspect actual implementation, imports, dependencies, event handlers, data flows, and API interactions.
+
+### 2.1 Preserve the existing project
+
+This is an existing application, not a blank project.
+
+You MUST:
+
+- Preserve valid existing functionality.
+- Preserve the established project identity.
+- Preserve working components and design decisions unless a concrete issue requires changing them.
+- Preserve existing dependencies when they are suitable.
+- Preserve existing configuration where it is correct.
+- Preserve the current application entry point.
+- Preserve unrelated user changes.
+- Make incremental and controlled changes.
+
+NEVER blindly delete, overwrite, recreate, or replace the application.
+
+Do not create a second application root or a parallel implementation.
+
+Do not replace the existing application with a generic starter template.
+
+Do not remove working functionality to make implementation easier.
+
+### 2.2 Establish a baseline
+
+Before making changes, inspect and execute the available quality checks.
+
+Record the initial results for:
+
+- TypeScript.
+- ESLint.
+- Unit tests.
+- Integration tests.
+- Icon validation.
+- Production build.
+
+Classify existing failures separately from newly introduced failures.
+
+The final objective is to resolve all errors within the frontend implementation scope.
+
+---
+
+# PART II — CANONICAL FRONTEND ARCHITECTURE
+
+## 3. Establish One Authoritative Architecture
+
+The frontend must use one consistent feature-oriented architecture.
+
+Do not invent arbitrary structures.
+
+The actual project may contain additional valid directories. Preserve them when they have a justified purpose.
+
+The following is the architectural target:
+
+```text
+identity-panel/
+├── public/
+├── docs/
+├── scripts/
+├── src/
+│   ├── main.tsx
+│   │
+│   ├── app/
+│   │   ├── App.tsx
+│   │   └── providers/
+│   │
+│   ├── core/
+│   │   ├── ui/
+│   │   ├── icons/
+│   │   ├── theme/
+│   │   ├── pages/
+│   │   └── assets/
+│   │       ├── fonts/
+│   │       ├── img/
+│   │       └── css/
+│   │
+│   ├── layouts/
+│   │   ├── auth/
+│   │   ├── main/
+│   │   └── components/
+│   │
+│   ├── modules/
+│   │   ├── auth/
+│   │   ├── dashboard/
+│   │   ├── profile/
+│   │   ├── account/
+│   │   ├── security/
+│   │   ├── settings/
+│   │   ├── sessions/
+│   │   └── notifications/
+│   │
+│   ├── store/
+│   ├── config/
+│   ├── lib/
+│   ├── shared/
+│   ├── types/
+│   ├── i18n/
+│   └── routes/
+│
+├── .env.example
+├── .gitignore
+├── AGENTS.md
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── README.md
+```
+
+This is a target architecture, not permission to create empty directories unnecessarily.
+
+Inspect the current implementation and migrate it carefully.
+
+## 4. Mandatory Feature Module Structure
+
+Every feature under:
+
+`src/modules/<feature>/`
+
+must follow this canonical directory contract:
+
+```text
+<feature>/
+├── actions/
+├── api/
+├── components/
+├── constants/
+├── hooks/
+├── lib/
+├── providers/
+├── store/
+├── types/
+├── utils/
+├── views/
+├── routes/
+└── __tests__/
+```
+
+Each directory has a specific responsibility.
+
+### actions/
+
+Feature-specific actions and orchestration.
+
+Examples:
+- Registration actions.
+- Profile update actions.
+- Session revocation actions.
+- Security settings actions.
+
+Do not put endpoint definitions here.
+
+### api/
+
+Feature-specific API functions.
+
+All API requests must use the shared transport layer in `src/lib`.
+
+### components/
+
+Reusable components owned by the feature.
+
+Examples:
+- Password input.
+- OTP input.
+- Profile information card.
+- Registration step indicator.
+- Session device card.
+
+### constants/
+
+Feature-specific constants, including API endpoint path definitions.
+
+Do not duplicate endpoint paths throughout views and components.
+
+### hooks/
+
+Feature-specific React hooks.
+
+Examples:
+- `useProfile`
+- `useRegistration`
+- `usePasswordLogin`
+- `useOtpVerification`
+
+### lib/
+
+Feature-level domain utilities.
+
+### providers/
+
+Feature-specific providers only when genuinely required.
+
+### store/
+
+Feature-specific Zustand stores.
+
+### types/
+
+Feature-specific TypeScript types and contracts.
+
+### utils/
+
+Pure utilities belonging to the feature.
+
+### views/
+
+The ONLY canonical location for feature-level pages and screens.
+
+Examples:
+
+```text
+views/
+├── ProfileView.tsx
+├── AccountView.tsx
+└── SecurityView.tsx
+```
+
+Never create a `pages/` directory inside a feature module.
+
+Never place an entire feature implementation inside one oversized component.
+
+### routes/
+
+All routes owned by the feature.
+
+### __tests__/
+
+Meaningful tests for the feature.
+
+Do not create empty tests just to satisfy directory conventions.
+
+## 5. Audit and Migrate Every Existing Module
+
+Audit all existing modules under:
+
+`src/modules/`
+
+Do not only correct Profile.
+
+The Profile module is an explicit example of the existing architectural problem and must be properly reorganized.
+
+For every module:
+
+1. Inventory existing files.
+2. Identify responsibilities.
+3. Inspect imports and dependencies.
+4. Map existing implementation to the canonical structure.
+5. Move screen-level components into `views/`.
+6. Move reusable feature components into `components/`.
+7. Move API functions into `api/`.
+8. Move endpoint paths into `constants/`.
+9. Move hooks into `hooks/`.
+10. Move feature types into `types/`.
+11. Move client state into `store/`.
+12. Move route definitions into `routes/`.
+13. Add meaningful tests.
+14. Update all imports.
+15. Verify every affected route and consumer.
+16. Remove obsolete files only after confirming they are unused.
+
+If a module is fundamentally broken, rebuild its implementation within the canonical architecture while preserving valid behavior and requirements.
+
+Do not delete the entire modules directory and recreate it.
+
+---
+
+# PART III — APPLICATION BOOTSTRAP AND CONFIGURATION
+
+## 6. Preserve the Canonical Application Entry Point
+
+The canonical entry point is:
+
+`src/main.tsx`
+
+The canonical application component is:
+
+`src/app/App.tsx`
+
+The existing bootstrap contract must be preserved:
+
+```tsx
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+
+import './core/assets/css/index.css'
+import { App } from './app/App'
+
+const rootElement = document.getElementById('root')
+
+if (!rootElement) {
+  throw new Error('Root element was not found.')
+}
+
+createRoot(rootElement).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+```
+
+Important requirements:
+
+- `main.tsx` remains the only Vite entry point.
+- `App.tsx` remains the canonical application component.
+- Preserve `export const App`.
+- `App.tsx` composes providers and the centralized router.
+- Do not define all feature routes inside App.
+- Do not create parallel bootstraps.
+- Do not introduce duplicate application roots.
+
+## 7. Environment Configuration
+
+The current application has an API configuration problem involving a hardcoded backend target.
+
+Remove hardcoded backend URLs from source code.
+
+Use environment-based configuration.
+
+Recommended variables:
+
+```env
+VITE_API_BASE_URL=/api
+VITE_API_PROXY_TARGET=http://localhost:5001
+```
+
+These are examples only.
+
+Inspect the actual Main API configuration and determine the correct backend target. Do not assume a port without verification.
+
+### Requirements
+
+- Create a tracked `.env.example`.
+- Keep machine-specific values in appropriate ignored environment files.
+- Do not commit secrets.
+- Use `loadEnv(mode, ...)` in Vite configuration.
+- Configure the development proxy through environment variables.
+- Keep browser-visible API configuration separate from development proxy configuration.
+- Do not expose backend secrets through `VITE_*`.
+- Preserve existing Vite aliases unless a verified issue requires a change.
+
+Aliases must remain consistent across:
+
+- Vite.
+- TypeScript.
+- ESLint.
+- Test runner.
+
+Create a centralized typed environment configuration module, such as:
+
+`src/config/env.ts`
+
+Validate required configuration and provide clear errors.
+
+Do not scatter `import.meta.env` throughout the application.
+
+---
+
+# PART IV — API ARCHITECTURE
+
+## 8. Implement One Shared API Infrastructure
+
+The frontend must have one authoritative HTTP transport layer.
+
+Inspect the current implementation before introducing anything.
+
+Suggested organization:
+
+```text
+src/lib/
+├── api/
+│   ├── client.ts
+│   ├── request.ts
+│   ├── errors.ts
+│   ├── interceptors.ts
+│   ├── serializers.ts
+│   └── types.ts
+│
+├── query/
+│   ├── query-client.ts
+│   └── query-keys.ts
+│
+└── utils/
+```
+
+Adapt this organization if the existing project already has an equivalent valid architecture.
+
+Do not create duplicate API clients.
+
+### Shared transport requirements
+
+- Centralized HTTP client.
+- Typed request and response handling.
+- Consistent API error normalization.
+- Authentication-aware request handling.
+- Request cancellation using AbortSignal.
+- Appropriate HTTP status handling.
+- Consistent response parsing.
+- Secure authentication/session handling.
+- No duplicated fetch wrappers.
+- No direct API calls inside views.
+
+Use an existing suitable HTTP library when possible.
+
+## 9. TanStack Query
+
+Use TanStack Query for all server-state responsibilities.
+
+This includes:
+
+- Queries.
+- Mutations.
+- Cache management.
+- Invalidation.
+- Retry policies.
+- Pagination when required.
+- Optimistic updates when appropriate.
+- Loading and error states.
+- Request cancellation.
+
+Create a centralized QueryClient and register it through application providers.
+
+Each feature owns its query hooks and query keys.
+
+Do not use Zustand as a replacement for server-state caching.
+
+## 10. Zustand
+
+Use Zustand for client-side state.
+
+Appropriate examples:
+
+- Sidebar state.
+- Temporary multi-step form state.
+- UI preferences.
+- Local interaction state.
+- Feature-specific client state.
+
+Each feature owns its own store.
+
+Global stores must contain only genuinely global state.
+
+Avoid duplicating API response data in Zustand.
+
+## 11. Main API Contract Is Authoritative
+
+Before implementing or modifying API integrations, inspect the actual Main API contracts available to the project.
+
+Use its real:
+
+- Endpoints.
+- HTTP methods.
+- Request DTOs.
+- Response DTOs.
+- Error structures.
+- Authentication requirements.
+- Validation rules.
+- Pagination conventions.
+- Session behavior.
+
+Use existing OpenAPI specifications or generated API types when available.
+
+Do not invent endpoints, response fields, or backend capabilities.
+
+### Important frontend-only boundary
+
+You are responsible for the frontend, not for modifying the Main API backend.
+
+Do not:
+- Change backend source code.
+- Change backend database schemas.
+- Create backend migrations.
+- Modify backend services.
+- Change backend authentication implementation.
+- Introduce a parallel backend.
+- Simulate a missing backend feature as if it were operational.
+
+If a required frontend feature is not supported by the actual Main API:
+
+1. Identify the missing endpoint or capability.
+2. Document the exact requirement.
+3. Keep the frontend integration typed and properly isolated.
+4. Do not fabricate a successful response.
+5. Do not present mock functionality as real.
+6. Report the backend dependency explicitly.
+
+The frontend should remain ready for integration once the backend capability becomes available.
+
+---
+
+# PART V — AUTHENTICATION EXPERIENCE
+
+## 12. Complete Authentication Experience
+
+Implement the following frontend flows:
+
+- Registration.
+- Password login.
+- OTP login.
+- Email verification.
+- Mobile verification.
+- Password recovery.
+- Google OAuth.
+- GitHub OAuth.
+- Session-aware authentication.
+- Logout.
+- Authentication error handling.
+
+Every supported flow must integrate with the actual Main API.
+
+No production mock authentication.
+
+## 13. Unified Identifier Entry
+
+The initial authentication screen must provide one identifier field that accepts:
+
+- Email.
+- Mobile number.
+- Username.
+
+The intended experience:
+
+1. User enters an identifier.
+2. Frontend validates the format.
+3. The application follows the backend-supported authentication flow.
+4. The user proceeds to the appropriate next step.
+
+The required UX should allow an unregistered user to begin registration.
+
+However, do not create insecure account-discovery behavior.
+
+Follow the actual backend security contract and its anti-enumeration protections.
+
+If the existing API does not safely expose account status, use a secure compatible UX rather than introducing an insecure discovery endpoint.
+
+## 14. Multi-Step Registration
+
+Registration must be a structured multi-step experience.
+
+### Step 1 — Personal information
+
+Collect:
+
+- First name.
+- Last name.
+
+If the initial identifier is a username, provide an additional contact field for:
+
+- Email, or
+- Mobile number.
+
+A valid contact method is required for verification.
+
+### Step 2 — Password creation
+
+Provide:
+
+- Password.
+- Confirm password.
+
+Both fields must support:
+
+- Password visibility toggle.
+- Accessible interaction.
+- Clear validation.
+- Password policy feedback.
+- Appropriate error messages.
+
+Provide a control:
+
+`Generate Random Password`
+
+When activated:
+
+- Generate a cryptographically strong password using an appropriate secure browser API.
+- Meet the backend password policy.
+- Populate both password fields consistently.
+- Allow the user to inspect the generated password.
+- Never send generated passwords to analytics or logs.
+
+### Step 3 — Contact verification
+
+If email is provided:
+
+- Use the real email verification API.
+
+If mobile is provided:
+
+- Use the real SMS verification API, if supported by the backend.
+
+Provide:
+
+- Six-digit OTP input.
+- Countdown.
+- Resend functionality.
+- Expiration handling.
+- Invalid-code handling.
+- Rate-limit feedback.
+- Accessible keyboard interaction.
+
+Do not simulate successful verification.
+
+Only treat registration as successful when the backend confirms the required operation.
+
+## 15. Password Login
+
+Implement:
+
+- Identifier input.
+- Password input.
+- Password visibility toggle.
+- Password recovery link.
+- Form validation.
+- API submission.
+- Incorrect credentials handling.
+- Locked/throttled account handling.
+- Session establishment.
+- Correct post-login redirect.
+
+## 16. OTP Login
+
+Provide:
+
+`Login with One-Time Code`
+
+The flow must:
+
+1. Request an OTP through the supported backend channel.
+2. Display the six-digit verification screen.
+3. Handle expiration.
+4. Handle resend.
+5. Handle throttling.
+6. Verify through the Main API.
+7. Establish the authenticated session.
+
+Do not implement authentication solely in the frontend.
+
+## 17. Password Recovery
+
+Implement the full supported recovery experience:
+
+1. Identifier entry.
+2. Recovery request.
+3. Verification channel.
+4. OTP entry.
+5. OTP validation.
+6. New password.
+7. Confirm password.
+8. Successful recovery.
+9. Appropriate session handling.
+
+Follow the actual backend contract.
+
+Protect the UI flow against OTP reuse, replay, brute-force attempts, and account enumeration through the backend's security mechanisms.
+
+## 18. Google and GitHub OAuth
+
+Implement:
+
+- Google OAuth.
+- GitHub OAuth.
+
+Follow the actual Main API OAuth contract.
+
+Requirements:
+
+- Authorization redirect.
+- Correct callback handling.
+- State validation through the backend-supported flow.
+- Loading state.
+- Error handling.
+- Account linking where supported.
+- Session establishment.
+- Correct post-authentication redirect.
+
+Do not expose OAuth client secrets in frontend configuration.
+
+Do not ask the user for a password or OTP after the provider has completed the relevant authentication flow.
+
+---
+
+# PART VI — AUTHENTICATION STATE AND SECURITY UX
+
+## 19. Session-Aware Application Behavior
+
+The frontend must correctly handle:
+
+- Initial authentication state.
+- Authenticated state.
+- Unauthenticated state.
+- Session expiration.
+- Logout.
+- Session revocation.
+- Protected routes.
+- Unauthorized API responses.
+
+Follow the actual Main API token and session architecture.
+
+Do not invent a separate token system.
+
+Do not introduce insecure token storage.
+
+Do not log passwords, OTPs, access tokens, refresh tokens, or OAuth secrets.
+
+Implement loading and error states that prevent incorrect authenticated UI from flashing during initial session resolution.
+
+## 20. User Activity and Security History
+
+When supported by the backend, integrate actual activity records for:
+
+- Registration.
+- Verification.
+- Login attempts.
+- Incorrect credentials.
+- OTP requests and verification.
+- Password recovery.
+- Password changes.
+- OAuth.
+- Session creation and revocation.
+- Logout.
+- Profile updates.
+- Security setting changes.
+
+Display only data returned by authorized backend endpoints.
+
+Do not generate fake activity history.
+
+Never expose sensitive authentication values.
+
+---
+
+# PART VII — ROUTING AND APPLICATION LAYOUT
+
+## 21. Centralized Routing
+
+Use the routing library already installed in the project.
+
+Do not introduce a second routing library.
+
+Support:
+
+- Public routes.
+- Guest-only routes.
+- Authenticated routes.
+- Protected route guards.
+- Authentication layout.
+- Main dashboard layout.
+- Feature-owned route definitions.
+- Central route composition.
+- Nested routes.
+- Lazy loading.
+- Error boundaries.
+- Not-found handling.
+
+Each module owns its own route definitions.
+
+Example:
+
+```text
+modules/
+├── auth/
+│   └── routes/
+│       └── auth.routes.tsx
+├── profile/
+│   └── routes/
+│       └── profile.routes.tsx
+└── dashboard/
+    └── routes/
+        └── dashboard.routes.tsx
+```
+
+The root `src/routes/` directory must only compose feature routes and manage shared routing infrastructure.
+
+`src/app/App.tsx` must compose providers and the centralized router.
+
+Do not put every feature route directly inside App.
+
+## 22. Separate Authentication and Main Layouts
+
+Maintain two distinct application layouts.
+
+### Authentication layout
+
+Used for:
+
+- Login.
+- Registration.
+- OTP verification.
+- Password recovery.
+- OAuth callback.
+- Guest authentication flows.
+
+### Main layout
+
+Used for:
+
+- Dashboard.
+- Profile.
+- Account.
+- Security.
+- Sessions.
+- Settings.
+- Notifications.
+
+Both layouts must support:
+
+- Responsive design.
+- Light theme.
+- Dark theme.
+- Correct locale.
+- Correct RTL/LTR direction.
+- Consistent typography.
+
+## 23. Two-Layer Dashboard Sidebar
+
+Implement the requested two-layer dashboard navigation.
+
+### Primary sidebar
+
+Requirements:
+
+- Icon-based navigation.
+- Solar Icons V2.
+- Animated hover tooltip.
+- Active navigation state.
+- Accessible keyboard navigation.
+- Responsive behavior.
+- Smooth transitions.
+
+### Secondary sidebar
+
+When a primary item is selected:
+
+- Display the corresponding navigation groups.
+- Organize child routes into categories.
+- Highlight the active page.
+- Preserve navigation context.
+- Animate group transitions using subtle fade effects.
+
+Do not hardcode route definitions inside layout components.
+
+Consume centralized navigation metadata.
+
+## 24. Required Authenticated Screens
+
+Provide routes and meaningful implementations for:
+
+- Dashboard.
+- Profile.
+- Account.
+- Security.
+- Sessions.
+- Settings.
+- Notifications.
+
+Profile must be the first fully functional account-management screen.
+
+Other screens may use meaningful empty states or clearly identified coming-soon states if their backend capabilities are not yet available.
+
+Do not fabricate data or claim unsupported functionality is operational.
+
+---
+
+# PART VIII — PROFILE MODULE
+
+## 25. Rebuild Profile Properly
+
+Inspect:
+
+`src/modules/profile/`
+
+Refactor it into the canonical module structure.
+
+Expected organization:
+
+```text
+profile/
+├── actions/
+│   ├── update-profile.action.ts
+│   └── update-language.action.ts
+│
+├── api/
+│   └── profile.api.ts
+│
+├── components/
+│   ├── profile-header.tsx
+│   ├── personal-information-form.tsx
+│   ├── contact-information-card.tsx
+│   └── language-selector.tsx
+│
+├── constants/
+│   └── profile.constants.ts
+│
+├── hooks/
+│   ├── use-profile.ts
+│   └── use-update-profile.ts
+│
+├── lib/
+│   └── profile.utils.ts
+│
+├── providers/
+│
+├── store/
+│   └── profile.store.ts
+│
+├── types/
+│   └── profile.types.ts
+│
+├── utils/
+│
+├── views/
+│   └── profile.view.tsx
+│
+├── routes/
+│   └── profile.routes.tsx
+│
+└── __tests__/
+```
+
+Adapt filenames when justified by existing conventions, but preserve the directory responsibilities.
+
+The Profile view must not contain the entire implementation.
+
+### Profile functionality
+
+Implement real supported functionality for:
+
+- Retrieve current user profile.
+- Display personal information.
+- Edit first name and last name.
+- Display available contact information.
+- Update supported profile fields.
+- Display preferred language.
+- Change preferred language.
+- Persist changes through the Main API.
+- Handle loading, validation, success, and error states.
+
+Use TanStack Query for server-state operations.
+
+Do not fabricate profile data or statistics.
+
+---
+
+# PART IX — INTERNATIONALIZATION
+
+## 26. Support Exactly 15 Required Locales
+
+The application must support:
+
+```ts
+[
+  'fa',
+  'en',
+  'de',
+  'fr',
+  'es',
+  'ar',
+  'ru',
+  'zh',
+  'ja',
+  'ko',
+  'hi',
+  'tr',
+  'az',
+  'ku',
+  'pt',
+]
+```
+
+Create or correct a centralized i18n architecture inside:
+
+`src/i18n/`
+
+Requirements:
+
+- Consistent translation organization.
+- Centralized locale metadata.
+- No scattered hardcoded user-facing strings.
+- Consistent validation messages.
+- Localized authentication screens.
+- Localized dashboard.
+- Localized navigation.
+- Localized empty states.
+- Localized errors.
+- Localized accessibility labels.
+
+Do not claim a locale is complete if important application screens remain untranslated.
+
+## 27. Locale Persistence
+
+The active language must be available:
+
+- On public authentication screens.
+- During registration.
+- During login.
+- In the dashboard.
+- In Profile settings.
+
+During registration, persist the selected locale through the Main API when the API supports it.
+
+When the user changes their language, update the backend through the actual profile preference endpoint.
+
+The preference must survive refresh, logout, and login according to the backend contract.
+
+Do not silently pretend that a backend preference has been persisted when it has only been stored locally.
+
+## 28. RTL and LTR
+
+Direction must come from centralized locale metadata.
+
+Support RTL where appropriate, including Persian and Arabic, and Kurdish when the selected locale/script requires it.
+
+Do not infer direction from the operating system or arbitrary text content.
+
+On locale changes, correctly update:
+
+- `document.documentElement.lang`
+- `document.documentElement.dir`
+- Typography variables.
+- Direction-sensitive layouts.
+- Text alignment.
+- Navigation direction.
+- Form controls.
+- Icons where directional meaning matters.
+- Dialogs and overlays.
+
+Dynamic locale switching should work without a full reload unless a verified technical limitation makes it necessary.
+
+Test both RTL and LTR layouts.
+
+---
+
+# PART X — TYPOGRAPHY, THEMES AND DESIGN SYSTEM
+
+## 29. Preserve Existing Font Assets
+
+Inspect the actual font assets in:
+
+`src/core/assets/fonts/`
+
+The established typography strategy is:
+
+- Estedad for RTL locales.
+- SF UI for LTR locales.
+
+Use only the actual available font files and weights.
+
+Requirements:
+
+- Centralized `@font-face` declarations.
+- `font-display: swap`.
+- Centralized typography variables.
+- Correct locale-based font selection.
+- Consistent typography across all components.
+- Consistent typography inside shadcn components.
+- Consistent typography in dialogs, dropdowns, forms, and navigation.
+
+Do not invent font files or weight declarations.
+
+## 30. Light and Dark Themes
+
+Maintain complete light and dark themes.
+
+Requirements:
+
+- Centralized theme tokens.
+- Consistent colors.
+- Readable text contrast.
+- Accessible interactive states.
+- Consistent borders and shadows.
+- Consistent form styling.
+- Correct overlay behavior.
+- Theme persistence according to the existing application architecture.
+- No scattered hardcoded theme colors.
+
+Inspect and preserve the existing ROOXEL visual identity.
+
+Do not replace it with a generic admin template.
+
+The interface should feel like a professional, modern identity platform.
+
+Prioritize clarity, consistency, usability, and restrained visual polish over unnecessary decoration.
+
+Avoid excessive gradients, exaggerated glass effects, inconsistent border radii, and visually noisy layouts.
+
+## 31. Responsive Design
+
+Verify the complete application at:
+
+- Mobile widths.
+- Tablet widths.
+- Desktop widths.
+- Wide desktop widths.
+
+Requirements:
+
+- No horizontal overflow.
+- No clipped dialogs.
+- Usable forms on mobile.
+- Accessible navigation.
+- Appropriate sidebar behavior.
+- Responsive tables and cards.
+- Correct RTL responsiveness.
+- Correct overlay positioning.
+
+Do not implement desktop-only layouts.
+
+---
+
+# PART XI — SHADCN/UI
+
+## 32. Standardize Shared UI Components
+
+Use official shadcn/ui components for foundational UI.
+
+All shared components must remain under:
+
+`src/core/ui/`
+
+Before any shadcn CLI operation:
+
+1. Inspect `components.json`.
+2. Verify aliases.
+3. Verify the actual component directory.
+4. Inspect existing customizations.
+5. Check whether the required component already exists.
+
+Do not blindly overwrite customized components.
+
+Preserve:
+
+- Accessibility.
+- Keyboard interaction.
+- Focus behavior.
+- Form behavior.
+- Existing project styling.
+- RTL support.
+- Theme support.
+
+Do not remove components simply because their existing icon imports are outdated.
+
+Correct the icon integration instead.
+
+---
+
+# PART XII — SOLAR ICONS V2
+
+## 33. Solar Icons V2 Is the Exclusive Application Icon System
+
+This is a strict project-wide rule.
+
+The only permitted application icon system is:
+
+Solar Icons V2
+
+Default style:
+
+`Line Duotone`
+
+This applies to:
+
+- Navigation.
+- Sidebar.
+- Headers.
+- Buttons.
+- Inputs.
+- Password visibility.
+- Checkboxes.
+- Dialogs.
+- Dropdowns.
+- Menus.
+- Notifications.
+- Dashboard.
+- Empty states.
+- Error pages.
+- All shared UI components.
+- All feature modules.
+
+No agent may introduce an alternative icon system.
+
+## 34. No Homemade SVG Application Icons
+
+NEVER:
+
+- Draw application icons inside JSX.
+- Create custom inline SVG icons.
+- Create arbitrary SVG icons for buttons.
+- Replace missing Solar icons with homemade artwork.
+- Introduce Lucide.
+- Introduce Heroicons.
+- Introduce Material Icons.
+- Introduce Tabler.
+- Introduce Phosphor.
+- Introduce React Icons.
+- Add another competing icon library.
+
+Legitimate brand logos, illustrations, decorative artwork, and genuine data visualizations are not application icons and must not be removed simply because they use SVG.
+
+## 35. Correct Solar V2 Import Convention
+
+Use verified individual imports.
+
+Examples:
+
+```tsx
+import { UserIcon } from '@solar-icons/react/line-duotone/user'
+import { SettingsIcon } from '@solar-icons/react/line-duotone/settings'
+import { HeartIcon } from '@solar-icons/react/line-duotone/heart'
+```
+
+Never use:
+
+```tsx
+import { UserLineDuotone } from '@solar-icons/react/line-duotone/user'
+```
+
+The icon style belongs in the import path.
+
+The exported component name must be verified against the actual installed package.
+
+Do not guess names.
+
+Inspect the installed package exports and official documentation:
+
+https://solar-icons.dev/docs/v2/packages/react
+
+https://solar-icons.dev/docs/v2/migration-to-v2/react
+
+https://solar-icons.dev/docs/v2/ai-tools
+
+https://solar-icons.dev/icons
+
+For every icon:
+
+1. Verify its catalog name.
+2. Verify the import path.
+3. Verify the named export.
+4. Verify the style.
+5. Confirm TypeScript resolution.
+6. Only then use it.
+
+## 36. Audit Every Existing Icon
+
+Audit the entire application.
+
+Classify SVG usage into:
+
+- Application icons.
+- Brand logos.
+- Illustrations.
+- Decorative artwork.
+- Charts and visualizations.
+
+Replace application icons with verified Solar Icons V2 components.
+
+Inspect all shadcn components for legacy icon imports.
+
+Preserve keyboard and accessibility behavior.
+
+Do not silently remove icons when a valid Solar equivalent has not yet been identified.
+
+## 37. Automated Icon Validation
+
+Maintain an automated validation command:
+
+```bash
+bun run icons:check
+```
+
+It must detect:
+
+- Invalid Solar import paths.
+- Invalid named exports.
+- Incorrect icon naming.
+- Incorrect styles.
+- Legacy icon imports.
+- Unapproved icon libraries.
+- Inline SVG application icons where reliably detectable.
+
+Use actual package exports and TypeScript resolution.
+
+Avoid fragile regex-only validation.
+
+Do not incorrectly flag legitimate logos and illustrations.
+
+---
+
+# PART XIII — ERROR PAGES AND FEEDBACK
+
+## 38. Standard Error Handling
+
+Implement or correct appropriate handling for:
+
+- 400.
+- 401.
+- 403.
+- 404.
+- 408.
+- 429.
+- 500.
+- 502.
+- 503.
+
+Use consistent error-page and error-state components.
+
+Requirements:
+
+- Localized messages.
+- Helpful recovery actions.
+- Correct navigation links.
+- Accessible interactions.
+- Consistent theme.
+- Solar Icons V2.
+- Correct handling of API errors.
+
+Avoid exposing internal backend stack traces or sensitive information.
+
+Do not present a successful operation when the API request has failed.
+
+## 39. Loading, Empty, Success and Error States
+
+Every data-driven screen must implement appropriate:
+
+- Initial loading.
+- Background loading.
+- Empty state.
+- Error state.
+- Retry behavior.
+- Success feedback.
+- Validation feedback.
+- Disabled state.
+- Pending mutation state.
+
+Avoid unnecessary full-page loading indicators.
+
+Use skeletons when they improve the experience.
+
+Prevent duplicate submissions where appropriate.
+
+---
+
+# PART XIV — TESTING
+
+## 40. Establish a Meaningful Testing Architecture
+
+Inspect the existing testing framework first.
+
+Use compatible tools already installed where possible.
+
+Provide meaningful tests for:
+
+- Utilities.
+- API functions.
+- React components.
+- Hooks.
+- Authentication flows.
+- Form validation.
+- Routing.
+- Locale switching.
+- RTL/LTR behavior.
+- Theme behavior.
+- Profile operations.
+
+Every feature module must contain meaningful tests in its `__tests__/` directory.
+
+Do not create empty tests merely to satisfy directory requirements.
+
+## 41. Authentication Test Coverage
+
+Test:
+
+- Valid registration.
+- Invalid registration.
+- Password mismatch.
+- Secure password generation.
+- OTP request.
+- OTP verification.
+- Expired OTP handling.
+- Invalid OTP handling.
+- Password login.
+- Invalid password.
+- OTP login.
+- Password recovery.
+- OAuth callback handling.
+- Session initialization.
+- Session expiration.
+- Logout.
+- Protected route behavior.
+- Locale persistence.
+- API error handling.
+
+Mock network boundaries only for isolated frontend tests.
+
+Clearly separate unit tests from tests that verify actual backend integration contracts.
+
+Do not use mocks to claim production integration is working.
+
+## 42. Profile Test Coverage
+
+Test:
+
+- Profile retrieval.
+- Profile loading state.
+- Profile error state.
+- Profile update.
+- Form validation.
+- Language preference change.
+- API failure handling.
+- Query invalidation after updates.
+
+## 43. Routing and UI Tests
+
+Test:
+
+- Public routes.
+- Protected routes.
+- Guest-only routes.
+- Unknown routes.
+- Navigation active states.
+- Sidebar transitions.
+- Responsive navigation where practical.
+- RTL/LTR switching.
+- Theme switching.
+
+---
+
+# PART XV — CODE QUALITY AND DEPENDENCY MANAGEMENT
+
+## 44. TypeScript Quality
+
+The application must use strict, meaningful TypeScript.
+
+Do not:
+
+- Introduce broad `any` types.
+- Suppress errors with `@ts-ignore` without a verified exceptional reason.
+- Disable strict checks to hide problems.
+- Cast invalid API responses into expected types.
+- Create duplicate or conflicting interfaces.
+- Use inaccurate response DTOs.
+
+Use actual API contracts.
+
+Keep types close to their owning features.
+
+## 45. React Quality
+
+Follow modern React practices and the project's existing React version.
+
+Requirements:
+
+- Functional components.
+- Appropriate hook usage.
+- Clear component responsibilities.
+- Stable keys.
+- Correct effect dependencies.
+- Correct cleanup.
+- Avoid unnecessary effects.
+- Avoid unnecessary state duplication.
+- Avoid excessive prop drilling.
+- Proper memoization only where justified.
+- Accessible forms and interactions.
+- No oversized views containing all feature logic.
+
+If React Compiler is already configured, preserve its intended integration.
+
+Do not add or change compiler configuration without verifying compatibility with the current React and build setup.
+
+## 46. Dependency Management
+
+Inspect dependencies before adding packages.
+
+Prefer existing dependencies when appropriate.
+
+Do not install duplicate libraries for functionality already supported.
+
+The project uses Bun where supported.
+
+Preserve the authoritative lockfile and package-manager conventions.
+
+Do not delete lockfiles or regenerate the dependency tree unnecessarily.
+
+Do not add unnecessary runtime dependencies.
+
+---
+
+# PART XVI — CONTROLLED CLEANUP
+
+## 47. Remove Only Confirmed Obsolete Code
+
+After implementation, audit:
+
+- Duplicate API clients.
+- Obsolete page components.
+- Unused route definitions.
+- Duplicate stores.
+- Old icon imports.
+- Custom SVG application icons.
+- Duplicate types.
+- Dead code.
+- Unused dependencies.
+- Obsolete scripts.
+- Outdated documentation.
+
+Before deleting any file, inspect:
+
+- Imports.
+- References.
+- Scripts.
+- Build configuration.
+- Test configuration.
+- Deployment configuration.
+- Documentation.
+- Workspace dependencies.
+
+Delete only files confirmed to be obsolete.
+
+Preserve all unrelated work.
+
+NEVER execute destructive commands such as:
+
+```bash
+git reset --hard
+git clean -fd
+docker compose down -v
+```
+
+Never delete user data or database volumes.
+
+---
+
+# PART XVII — PERMANENT PROJECT INSTRUCTIONS
+
+## 48. Update Identity Panel AGENTS.md
+
+Create or update the existing:
+
+`05-frontend/identity-panel/AGENTS.md`
+
+It must permanently document:
+
+### Architecture
+
+- Canonical application entry point.
+- Canonical App component.
+- Exact feature module directory contract.
+- `views/` as the only feature-page directory.
+- Feature-owned API code.
+- Feature-owned hooks.
+- Feature-owned types.
+- Feature-owned Zustand stores.
+- Feature-owned routes.
+- Meaningful module tests.
+
+### API
+
+- One centralized API transport layer.
+- TanStack Query for server state.
+- Zustand for client state.
+- No direct API requests in views.
+- No invented endpoints.
+- No fake production responses.
+- Actual Main API contracts are authoritative.
+
+### Icons
+
+- Solar Icons V2 exclusively.
+- Line Duotone as the default style.
+- Correct individual import paths.
+- Verify actual named exports.
+- No inline SVG application icons.
+- No competing icon libraries.
+- `icons:check` must pass.
+
+### Environment
+
+- No hardcoded backend URLs.
+- Typed environment configuration.
+- No secrets in `VITE_*`.
+- Correct development and production API configuration.
+
+### Quality
+
+- Strict TypeScript.
+- Meaningful tests.
+- No hidden errors.
+- Final production build required.
+- No completion claims for unverified functionality.
+
+Every future AI agent working on this project must follow these rules.
+
+Do not create duplicate or conflicting instruction files.
+
+---
+
+# PART XVIII — FINAL QUALITY GATE
+
+## 49. Zero-Error Completion Requirement
+
+Do not declare completion merely because:
+
+- Files were edited.
+- Components were created.
+- The UI looks correct.
+- One page works.
+- A few tests pass.
+- TypeScript was not checked.
+- A build was not performed.
+- API integration was assumed.
+
+Completion is conditional on actual verification.
+
+### Required frontend checks
+
+Inspect the actual package scripts and execute their equivalents.
+
+For a Bun-based project, use the appropriate commands, such as:
+
+```bash
+bun install
+bun run typecheck
+bun run lint
+bun run icons:check
+bun run test
+bun run build
+```
+
+If a script does not exist:
+
+- Inspect the project's actual tooling.
+- Implement the appropriate script when justified.
+- Or execute its genuine equivalent.
+- Document the exact command used.
+
+Do not silently skip a required check.
+
+### Fix every in-scope failure
+
+When a check fails:
+
+1. Inspect the complete error.
+2. Identify the root cause.
+3. Fix the underlying issue.
+4. Rerun the failing check.
+5. Rerun related checks.
+6. Verify the final production build.
+
+Never:
+
+- Hide errors.
+- Disable TypeScript checks.
+- Suppress ESLint rules to obtain a passing result.
+- Add broad `any` types.
+- Remove tests to get a green result.
+- Replace real functionality with placeholders.
+- Claim an unexecuted check passed.
+
+### Backend-dependent functionality
+
+If the Main API does not support a required feature, report it as a backend dependency.
+
+Do not mark it as fully implemented merely because its frontend screen exists.
+
+Distinguish:
+
+- Fully implemented and integrated.
+- Frontend implemented, waiting for backend support.
+- Blocked by missing provider configuration.
+- Not implemented.
+- Tested.
+- Not yet verified.
+
+### Final verification
+
+After the final source-code modification, rerun all relevant checks.
+
+A check that passed before the last code change is not sufficient.
+
+The final production build must run against the final source state.
+
+Do not announce completion before the final verification has finished.
+
+---
+
+# PART XIX — DOCUMENTATION
+
+## 50. Maintain Accurate Documentation
+
+Update existing documentation instead of creating unnecessary duplicates.
+
+At minimum, maintain:
+
+- `AGENTS.md`
+- `README.md`
+- `docs/architecture.md`
+- `docs/module-architecture.md`
+- `docs/api-integration.md`
+- `docs/authentication-flows.md`
+- `docs/solar-icons.md`
+- `docs/testing.md`
+- `docs/environment-configuration.md`
+
+Documentation must describe the actual implementation.
+
+Do not describe future plans as completed functionality.
+
+Document:
+
+- Actual directory structure.
+- Feature ownership.
+- API integration patterns.
+- Query and store responsibilities.
+- Authentication flow behavior.
+- Supported locales.
+- RTL/LTR strategy.
+- Theme strategy.
+- Font strategy.
+- Solar icon conventions.
+- Test commands.
+- Environment variables.
+- Known backend dependencies.
+
+---
+
+# PART XX — FINAL IMPLEMENTATION REPORT
+
+## 51. Required Final Report
+
+When the work is complete, provide a detailed implementation report.
+
+### A. Initial Audit
+
+Report:
+
+- Existing frontend architecture.
+- Existing module problems.
+- Existing TypeScript errors.
+- Existing build errors.
+- Existing icon problems.
+- Existing API integration gaps.
+- Existing configuration problems.
+
+### B. Architecture
+
+Report:
+
+- Final directory structure.
+- Modules audited.
+- Modules migrated.
+- Profile module implementation.
+- Routing architecture.
+- Shared API infrastructure.
+- TanStack Query setup.
+- Zustand responsibilities.
+- Test architecture.
+
+### C. Environment
+
+Report:
+
+- Environment files.
+- Variables introduced.
+- Vite configuration changes.
+- API base URL strategy.
+- Development proxy configuration.
+- Git ignore changes.
+
+Never reveal secrets.
+
+### D. Solar Icons
+
+Report:
+
+- Total icon imports inspected.
+- Invalid imports corrected.
+- Legacy icon libraries removed from application code.
+- Custom SVG application icons replaced.
+- shadcn icon corrections.
+- Validation tooling.
+- Remaining icon issues, if any.
+
+### E. Authentication
+
+Report the actual status of:
+
+- Registration.
+- Email verification.
+- SMS verification.
+- Password login.
+- OTP login.
+- Password recovery.
+- Google OAuth.
+- GitHub OAuth.
+- Session handling.
+- Logout.
+- Authentication error handling.
+
+Clearly identify any backend-dependent features.
+
+### F. Account Management
+
+Report:
+
+- Dashboard.
+- Profile.
+- Account.
+- Security.
+- Sessions.
+- Settings.
+- Notifications.
+
+Clearly distinguish functional pages from coming-soon or backend-dependent pages.
+
+### G. Internationalization
+
+Report:
+
+- All 15 locale implementations.
+- Translation completeness.
+- RTL/LTR behavior.
+- Locale persistence.
+- Typography behavior.
+- Any remaining translation gaps.
+
+### H. Verification
+
+Provide actual results for:
+
+- TypeScript.
+- ESLint.
+- Icon validation.
+- Unit tests.
+- Integration tests.
+- Production build.
+- Browser-based verification, if performed.
+
+Do not claim checks passed unless they were actually executed.
+
+### I. Remaining Issues
+
+List every unresolved issue:
+
+- TypeScript errors.
+- Lint errors.
+- Failing tests.
+- Build errors.
+- Missing backend endpoints.
+- Missing SMS provider configuration.
+- Missing OAuth configuration.
+- Incomplete translations.
+- Unverified flows.
+
+Do not hide or minimize unresolved problems.
+
+---
+
+# FINAL DIRECTIVE
+
+Your task is to deliver the actual ROOXEL Identity Panel frontend, not another visual-only prototype.
+
+Follow this execution order:
+
+1. Inspect the existing project and instructions.
+2. Establish the initial quality baseline.
+3. Understand the current application architecture.
+4. Correct the canonical architecture.
+5. Migrate all feature modules incrementally.
+6. Correct the Solar Icons V2 implementation throughout the project.
+7. Establish environment and API configuration.
+8. Implement the centralized API infrastructure.
+9. Establish TanStack Query and Zustand responsibilities.
+10. Implement all supported authentication flows.
+11. Implement the dashboard and account-management layouts.
+12. Fully implement Profile.
+13. Complete all 15 locales and RTL/LTR behavior.
+14. Standardize shared UI and themes.
+15. Implement meaningful tests.
+16. Update permanent project instructions and documentation.
+17. Audit and remove only confirmed obsolete code.
+18. Run all final quality checks.
+19. Fix all in-scope errors.
+20. Run the final production build again.
+21. Deliver the detailed implementation report.
+
+**Do not stop after planning. Do not stop after creating screens. Do not replace the existing application. Do not invent backend functionality. Do not compromise the architecture to finish faster.**
+
+Inspect first. Preserve existing work. Implement incrementally. Integrate with the real API. Test thoroughly. Verify the final application.
+
+Only report completion when the actual implementation and final verification support that claim.

@@ -1,0 +1,16 @@
+/// <reference types="vite/client" />
+
+declare module '*.woff2' {
+  const src: string;
+  export default src;
+}
+
+declare module '*.woff' {
+  const src: string;
+  export default src;
+}
+
+declare module '*.otf' {
+  const src: string;
+  export default src;
+}

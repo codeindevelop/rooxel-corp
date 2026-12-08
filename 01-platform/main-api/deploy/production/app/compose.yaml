@@ -1,0 +1,87 @@
+# ROOXEL Main API — Production Application Service
+# Single NestJS Modular Monolith application for production environment.
+# No source bind mounts, no host port exposure.
+
+version: '3.9'
+
+services:
+  # =============================================================================
+  # MAIN API APP - Single Modular Monolith
+  # =============================================================================
+  main-api-app-prod:
+    build:
+      context: ${BUILD_CONTEXT:-../../../}
+      dockerfile: deploy/production/app/Dockerfile
+      target: production
+    container_name: rooxel-main-api-app-prod
+    profiles:
+      - production
+    image: rooxel/main-api-app:${APP_IMAGE_TAG}
+    environment:
+      NODE_ENV: production
+      PORT: ${IDENTITY_APP_PORT:-5001}
+      HOST: 0.0.0.0
+      # Database
+      DATABASE_URL: ${POSTGRES_URL}
+      DATABASE_PRISMA_URL: ${POSTGRES_PRISMA_URL}
+      # Redis
+      REDIS_HOST: ${REDIS_HOST:-redis-prod}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_URL: ${REDIS_URL}
+      REDIS_USERNAME: ${REDIS_USERNAME:-identity_prod}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      # Authentication
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      PKCE_ENABLED: ${PKCE_ENABLED:-true}
+      OIDC_ISSUER_URL: ${OIDC_ISSUER_URL}
+      PKCE_CODE_CHALLENGE_METHOD: ${PKCE_CODE_CHALLENGE_METHOD:-S256}
+      # Session
+      SESSION_SECRET: ${SESSION_SECRET}
+      SESSION_EXPIRES_IN: ${SESSION_EXPIRES_IN:-24h}
+      SESSION_REFRESH_INTERVAL: ${SESSION_REFRESH_INTERVAL:-1h}
+      # Admin
+      ADMIN_SECRET: ${ADMIN_SECRET}
+      # Rate limiting
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-200}
+      # Kafka
+      KAFKA_BROKERS: ${KAFKA_BROKERS}
+      KAFKA_GROUP_ID: ${KAFKA_GROUP_ID:-identity-prod}
+      KAFKA_AUTO_OFFSET_RESET: ${KAFKA_AUTO_OFFSET_RESET:-earliest}
+      # Worker
+      MAX_RETRY_ATTEMPTS: ${MAX_RETRY_ATTEMPTS:-3}
+      RETRY_DELAY_MS: ${RETRY_DELAY_MS:-5000}
+      # Observe
+      OBSERVE_APP_KEY: ${OBSERVE_APP_KEY}
+      OBSERVE_APP_SECRET: ${OBSERVE_APP_SECRET}
+    # No ports exposed to host - use reverse proxy
+    networks:
+      - main-api-prod-network
+    depends_on:
+      postgres-prod:
+        condition: service_healthy
+      redis-prod:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:${IDENTITY_APP_PORT:-5001}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+networks:
+  main-api-prod-network:
+    external: true
+    name: main-api-prod-network

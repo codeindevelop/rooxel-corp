@@ -1,0 +1,29 @@
+# ROOXEL Main API — Production Environment Orchestration
+# This file defines the complete production environment including the Main API application and infrastructure.
+
+version: '3.9'
+
+# Project name prefix for production
+name: rooxel-main-api-prod
+
+# Networks
+networks:
+  main-api-prod-network:
+    name: main-api-prod-network
+    driver: bridge
+
+# Volumes
+volumes:
+  postgres-prod-data:
+    name: rooxel_main_api_production_postgres_data
+  redis-prod-data:
+    name: rooxel_main_api_production_redis_data
+
+# Include component-level compose files
+include:
+  - postgres/compose.yaml
+  - redis/compose.yaml
+  - app/compose.yaml
+
+# Services are defined in included files with appropriate profiles
+# This file serves as the canonical definition of the production environment

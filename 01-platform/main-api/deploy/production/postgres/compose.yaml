@@ -1,0 +1,48 @@
+# ROOXEL Main API — Production PostgreSQL
+# Dedicated PostgreSQL instance for the Main API production environment.
+# No host port exposure - internal network only.
+
+version: '3.9'
+
+services:
+  postgres-prod:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    container_name: rooxel-main-api-postgres-prod
+    profiles:
+      - production
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-identity_prod}
+      POSTGRES_USER: ${POSTGRES_USER:-identity_prod_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_MAX_CONNECTIONS: ${POSTGRES_MAX_CONNECTIONS:-200}
+      POSTGRES_SHARED_BUFFERS: ${POSTGRES_SHARED_BUFFERS:-256MB}
+    # No ports exposed to host in production
+    volumes:
+      - postgres-prod-data:/var/lib/postgresql/data
+    networks:
+      - main-api-prod-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-identity_prod_user} -d ${POSTGRES_DB:-identity_prod}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+networks:
+  main-api-prod-network:
+    external: true
+    name: main-api-prod-network
+
+volumes:
+  postgres-prod-data:
+    external: true
+    name: rooxel_main_api_production_postgres_data

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "buckets": [
+    {
+      "name": "blog-bucket",
+      "public": false
+    },
+    {
+      "name": "training-bucket",
+      "public": false
+    },
+    {
+      "name": "auth-bucket",
+      "public": false
+    },
+    {
+      "name": "public-bucket",
+      "public": true
+    },
+    {
+      "name": "backup-bucket",
+      "public": false
+    },
+    {
+      "name": "system-bucket",
+      "public": false
+    },
+    {
+      "name": "support-bucket",
+      "public": false
+    }
+  ]
+}

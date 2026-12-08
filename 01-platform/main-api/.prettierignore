@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+prisma/migrations
+database/migrations
+storage
+deploy/development/.env
+deploy/production/.env
+.env
